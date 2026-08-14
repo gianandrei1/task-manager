@@ -117,10 +117,3 @@ on conflict (id) do nothing;
 
 ---
 
-## 🏗 Build for Production
-
-To build the app for production deployment:
-```bash
-npm run build
-```
-The compiled files will be located in the `dist` directory.
