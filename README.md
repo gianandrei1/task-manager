@@ -1,46 +1,67 @@
 # TaskMaster Pro
 
-A modern, responsive Task Management application built with React, Vite, Tailwind CSS, and Supabase.
+A modern, responsive **Task Management Application** built with **React, Vite, Tailwind CSS, and Supabase**.
 
-## Features
+🌐 **Live Demo:** https://task-manager-olive-nine-19.vercel.app/
 
-- **Authentication**: Secure email and password login/registration handled via Supabase Auth.
-- **Task Management**: Create, edit, delete, and toggle completion status of personal tasks.
-- **Priority & Status Tracking**: Visually tag tasks with Low/Medium/High priorities and Pending/In-Progress/Completed statuses.
-- **User Directory**: View a list of all registered users on the platform.
-- **Search & Filtering**: Quickly filter your tasks or the user directory by text, status, and priority.
-- **Modern UI**: Clean, accessible, and responsive design with a custom color palette.
+## ✨ Features
+
+* **Authentication** — Secure email and password login/registration using Supabase Auth.
+* **Task Management** — Create, edit, delete, and toggle completion status of personal tasks.
+* **Priority & Status Tracking** — Organize tasks by Low, Medium, and High priority, with Pending, In-Progress, and Completed statuses.
+* **User Directory** — View registered users on the platform.
+* **Search & Filtering** — Quickly search and filter tasks or users by relevant information.
+* **Responsive UI** — Clean, modern, and responsive interface designed for desktop and mobile devices.
+
+## 🛠️ Tech Stack
+
+* **Frontend:** React + Vite
+* **Styling:** Tailwind CSS
+* **Backend & Database:** Supabase
+* **Authentication:** Supabase Auth
+* **Deployment:** Vercel
 
 ---
 
 ## 🚀 Getting Started
 
 ### Prerequisites
-Make sure you have [Node.js](https://nodejs.org/) installed on your machine.
 
-### 1. Installation
-Clone the repository and install dependencies:
+Make sure you have **Node.js** installed on your machine.
+
+### 1. Clone the Repository
+
 ```bash
 git clone https://github.com/gianandrei1/task-manager.git
 cd task-manager
+```
+
+### 2. Install Dependencies
+
+```bash
 npm install
 ```
 
-### 2. Local Development
-To start the local development server:
+### 3. Start the Development Server
+
 ```bash
 npm run dev
 ```
-Open your browser and navigate to `http://localhost:5173`.
+
+Open your browser and visit:
+
+```text
+http://localhost:5173
+```
 
 ---
 
-## 🛠 Supabase Database Setup
+## 🗄️ Supabase Database Setup
 
-To make the application fully functional, you need to run a few SQL commands in your Supabase project.
+To make the application fully functional, configure the required tables and Row Level Security policies in your Supabase project.
 
 ### 1. Create the Tasks Table
-You need a `task` table to store user tasks:
+
 ```sql
 create table public.task (
   id uuid default gen_random_uuid() primary key,
@@ -52,20 +73,18 @@ create table public.task (
   created_at timestamp with time zone default now()
 );
 
--- Enable RLS (Row Level Security)
 alter table public.task enable row level security;
 
--- Allow users to only see and manage their own tasks
 create policy "Users can manage their own tasks"
   on public.task for all
   using (auth.uid() = user_id);
 ```
 
-### 2. Create the Profiles Table (For the Users Menu)
-By default, frontend applications cannot query the `auth.users` table for security reasons. Run this SQL to create a public `profiles` table that automatically syncs when a new user signs up:
+### 2. Create the Profiles Table
+
+The `profiles` table is used to display registered users without directly exposing the `auth.users` table.
 
 ```sql
--- Create the profiles table
 create table public.profiles (
   id uuid references auth.users(id) on delete cascade primary key,
   email text,
@@ -79,8 +98,11 @@ alter table public.profiles enable row level security;
 create policy "Authenticated users can view all profiles"
   on public.profiles for select
   using (auth.role() = 'authenticated');
+```
 
--- Create trigger function
+### 3. Automatically Create Profiles for New Users
+
+```sql
 create or replace function public.handle_new_user()
 returns trigger as $$
 begin
@@ -90,12 +112,14 @@ begin
 end;
 $$ language plpgsql security definer;
 
--- Attach trigger
 create trigger on_auth_user_created
   after insert on auth.users
   for each row execute procedure public.handle_new_user();
+```
 
--- Backfill existing users
+### 4. Backfill Existing Users
+
+```sql
 insert into public.profiles (id, email, created_at)
 select id, email, created_at
 from auth.users
@@ -104,16 +128,53 @@ on conflict (id) do nothing;
 
 ---
 
-## 📖 How to Use the App
+## 📖 How to Use
 
-1. **Sign Up**: Create an account from the main login screen.
-2. **My Tasks**: 
-   - Click **New Task** to open the modal.
-   - Fill in a title, optional description, and select a priority.
-   - Hover over a task to click the **Edit** (pencil) icon or **Delete** (trash) icon.
-   - Click the circle icon on the far left of a task to instantly toggle it as Completed.
-3. **Users Menu**:
-   - Navigate to the **Users** tab on the left sidebar to see all registered accounts on the platform.
+### 🔐 Authentication
+
+1. Open the application.
+2. Create an account using the registration form.
+3. Log in using your email and password.
+
+### 📋 Task Management
+
+1. Open **My Tasks** from the sidebar.
+2. Click **New Task** to create a task.
+3. Enter a title and optional description.
+4. Select the task priority and status.
+5. Use the **Edit** icon to modify a task.
+6. Use the **Delete** icon to remove a task.
+7. Click the completion icon to mark a task as completed.
+
+### 👥 Users
+
+Navigate to the **Users** section from the sidebar to view registered users on the platform.
 
 ---
+
+## 📁 Project Structure
+
+```text
+task-manager/
+├── src/
+│   ├── components/
+│   ├── pages/
+│   ├── lib/
+│   ├── App.*
+│   └── main.*
+├── public/
+├── package.json
+├── vite.config.*
+└── README.md
+```
+
+---
+
+## 🌐 Live Application
+
+**TaskMaster Pro:**
+https://task-manager-olive-nine-19.vercel.app/
+
+---
+
 
